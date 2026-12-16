@@ -13,6 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: read
     steps:
@@ -33,6 +34,29 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # A new username.github.io repo may also publish main through GitHub's
+      # default Pages build. Finish after it so the blog stays live.
+      - name: Wait for branch publishing if it is enabled
+        if: github.event_name == 'push'
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$(gh api "$repo/pages" --jq .build_type)" != legacy ]]; then
+            exit 0
+          fi
+          for attempt in {1..12}; do
+            run=$(gh api "$repo/actions/runs?head_sha=$GITHUB_SHA" \
+              --jq '.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment") | .id' | head -1)
+            if [[ -n "$run" ]]; then
+              while [[ "$(gh api "$repo/actions/runs/$run" --jq .status)" != completed ]]; do
+                sleep 5
+              done
+              break
+            fi
+            sleep 5
+          done
 
   deploy:
     needs: build
