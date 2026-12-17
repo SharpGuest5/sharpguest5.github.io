@@ -25,7 +25,8 @@ export function layout(site, route, { title, active, summary, body }) {
       root.dataset.view = localStorage.getItem('blog-view') || 'list'
     } catch {}
   </script>
-  ${home ? `<link rel="preload" href="${base}images/moon-sea.webp" as="image" fetchpriority="high">` : ''}
+  ${home ? `<meta name="bytedance-verification-code" content="0TYciI2wTyQvE5gKTNOL" />
+  <link rel="preload" href="${base}images/moon-sea.webp" as="image" fetchpriority="high">` : ''}
   <link rel="stylesheet" href="${base}style.css">
   <script defer src="${base}app.js"></script>
 </head>
